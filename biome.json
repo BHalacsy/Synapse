@@ -9,6 +9,7 @@
     "includes": [
       "apps/**",
       "packages/**",
+      "tests/**",
       "*.json",
       "*.ts",
       "*.yaml",

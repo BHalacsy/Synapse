@@ -54,15 +54,14 @@ Synapse/
 │   │   ├── drizzle.config.ts        # Drizzle Kit configuration for migrations & studio
 │   │   ├── package.json             # Fastify, Drizzle ORM, WebSocket dependencies & scripts
 │   │   ├── tsconfig.json            # Backend TypeScript configuration
+│   │   ├── tsup.config.ts           # Backend tsup bundler configuration
 │   │   └── src/
-│   │       ├── app.ts               # Fastify app builder (routes, plugins, OpenAPI, Swagger)
 │   │       ├── index.ts             # Backend HTTP & WebSocket server entrypoint
-│   │       └── db/
-│   │           ├── index.ts         # Drizzle connection factory (createDb)
-│   │           └── schema.ts        # PostgreSQL database schema definitions
+│   │       └── server.ts            # Fastify server builder (routes, plugins, OpenAPI, Swagger)
 │   └── node/                        # Worker node executing Pi durable sessions
 │       ├── package.json             # Pi durable, WebSocket client dependencies & scripts
 │       ├── tsconfig.json            # Node TypeScript configuration
+│       ├── tsup.config.ts           # Node tsup bundler configuration
 │       └── src/
 │           └── index.ts             # Node daemon entrypoint connecting to backend WS
 ├── packages/
@@ -86,3 +85,46 @@ Synapse/
 ├── turbo.json                       # Turborepo task pipeline configuration
 └── vitest.config.ts                 # Vitest test runner configuration & module aliases
 ```
+
+---
+
+## Workflows
+
+### Development & Running
+
+- `pnpm dev` — Start `synapse-backend` and `synapse-node` in parallel watch mode (`tsx watch`)
+- `pnpm --filter synapse-backend dev` — Run only the backend in watch mode
+- `pnpm --filter synapse-node dev` — Run only the node worker in watch mode
+- `pnpm --filter synapse-backend start` — Run built backend (`node dist/index.js`)
+- `pnpm --filter synapse-node start` — Run built node worker (`node dist/index.js`)
+
+### Building & Type Checking
+
+- `pnpm build` — Build `@synapse/protocol` (`tsc -b`) and bundle `apps/backend` and `apps/node` with `tsup`
+- `pnpm check-types` — Run `tsc --noEmit` across all workspace packages (after `^build`)
+
+### Formatting & Linting (Biome)
+
+- `pnpm format` — Format all matching files in the repository (`biome format --write .`)
+- `pnpm lint` — Run Biome checks per package via Turborepo and across root files & `tests/`
+- `pnpm lint:fix` — Apply safe Biome lint and formatting fixes (`biome check --write .`)
+
+### Testing (Vitest)
+
+- `pnpm test` — Run all tests matching `tests/**/*.test.ts` once (`vitest run`)
+- `pnpm test:watch` — Run Vitest in interactive watch mode
+
+### Database (Drizzle Kit)
+
+- `pnpm db:generate` — Generate SQL migrations into `apps/backend/drizzle/`
+- `pnpm db:migrate` — Apply migrations to PostgreSQL (`DATABASE_URL` from `.env`)
+- `pnpm db:studio` — Open Drizzle Studio UI
+
+### Cleanup & Pre-Push Verification
+
+- `pnpm clean` — Remove `node_modules`, `dist`, and `.turbo` directories across the workspace
+- Full verification check before pushing:
+
+  ```bash
+  pnpm format && pnpm lint && pnpm check-types && pnpm build && pnpm test
+  ```

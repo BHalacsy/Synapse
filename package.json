@@ -13,7 +13,7 @@
     "db:generate": "pnpm --filter synapse-backend db:generate",
     "db:migrate": "pnpm --filter synapse-backend db:migrate",
     "db:studio": "pnpm --filter synapse-backend db:studio",
-    "lint": "turbo lint",
+    "lint": "turbo lint && biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules apps/*/dist packages/*/dist apps/*/.turbo packages/*/.turbo .turbo"

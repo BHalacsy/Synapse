@@ -4,7 +4,7 @@ import { z } from "zod";
 export const HealthResponseSchema = z.object({
   status: z.literal("ok"),
   uptime: z.number().nonnegative(),
-  timestamp: z.string().datetime(),
+  timestamp: z.iso.datetime(),
 });
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 
@@ -27,7 +27,7 @@ export const ServerTaskAssignMessageSchema = z.object({
   type: z.literal("server:task_assign"),
   taskId: z.string().min(1),
   action: z.string().min(1),
-  payload: z.record(z.unknown()).default({}),
+  payload: z.record(z.string(), z.unknown()).default({}),
 });
 export type ServerTaskAssignMessage = z.infer<typeof ServerTaskAssignMessageSchema>;
 
