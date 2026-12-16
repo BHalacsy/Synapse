@@ -1,0 +1,49 @@
+# --- certificates / networking / debugging ---
+ca-certificates
+gnupg
+curl
+dnsutils
+iproute2
+netcat-openbsd
+openssh-client
+
+# --- archive & process utilities (missing in minbase) ---
+bzip2
+xz-utils
+zstd
+unzip
+file
+procps
+psmisc
+lsof
+patch
+tmux
+
+# --- git / vcs ---
+git
+git-lfs
+rsync
+
+# --- build toolchain ---
+build-essential
+cmake
+pkgconf
+autoconf
+automake
+libssl-dev
+zlib1g-dev
+libffi-dev
+
+# --- languages / runtimes ---
+python3
+python3-pip
+python3-venv
+sqlite3
+
+# --- agentic code search, inspection & linting ---
+ripgrep
+fd-find
+universal-ctags
+tree
+jq
+shellcheck

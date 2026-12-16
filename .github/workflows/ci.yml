@@ -1,0 +1,145 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Lint, typecheck & build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        # Uses the version from package.json#packageManager
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint & format check
+        run: pnpm lint
+
+      - name: Type check
+        run: pnpm check-types
+
+      - name: Build
+        run: pnpm build
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        # Uses the version from package.json#packageManager
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test
+        run: pnpm test
+
+#  smoke:
+#    name: Docker build & smoke test
+#    runs-on: ubuntu-latest
+#    needs: [build, test]
+#    steps:
+#      - uses: actions/checkout@v4
+#
+#      - name: Build backend image
+#        run: docker build -f apps/backend/Dockerfile -t synapse-backend .
+#
+#      - name: Build node image
+#        run: docker build -f apps/node/Dockerfile -t synapse-node .
+#
+#      - name: Create docker network
+#        run: docker network create synapse
+#
+#      - name: Start backend
+#        run: |
+#          docker run -d --name backend \
+#            --network synapse \
+#            --network-alias synapse-backend \
+#            -p 8080:8080 \
+#            -e PORT=8080 \
+#            -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/synapse \
+#            -e BACKEND_WS_URL=ws://synapse-backend:8080/ws/nodes \
+#            synapse-backend
+#
+#      - name: Wait for OpenAPI spec
+#        run: |
+#          for i in $(seq 1 30); do
+#            if curl -sf http://localhost:8080/docs/json > /tmp/openapi.json; then
+#              echo "OpenAPI spec available"
+#              exit 0
+#            fi
+#            echo "Attempt $i/30: spec not available yet"
+#            sleep 2
+#          done
+#          echo "::error::Backend failed to serve OpenAPI spec"
+#          docker logs backend
+#          exit 1
+#
+#      - name: Probe GET endpoints from OpenAPI spec
+#        run: |
+#          endpoints=$(jq -r '[.paths | to_entries[] | select(.value.get != null) | .key] | .[]' /tmp/openapi.json)
+#          if [ -z "$endpoints" ]; then
+#            echo "::error::No GET endpoints found in OpenAPI spec"
+#            exit 1
+#          fi
+#          failed=0
+#          while IFS= read -r endpoint; do
+#            if [[ "$endpoint" == *"{"* ]]; then
+#              echo "SKIP $endpoint (path parameters)"
+#              continue
+#            fi
+#            status=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080$endpoint")
+#            if [ "$status" -ge 500 ]; then
+#              echo "::error::$endpoint returned HTTP $status"
+#              failed=1
+#            else
+#              echo "OK $endpoint -> HTTP $status"
+#            fi
+#          done <<< "$endpoints"
+#          exit $failed
+#
+#      - name: Start node
+#        run: |
+#          docker run -d --name node \
+#            --network synapse \
+#            -e BACKEND_WS_URL=ws://synapse-backend:8080/ws/nodes \
+#            -e DATA_DIR=/data \
+#            synapse-node
+#
+#      - name: Verify node stays running
+#        run: |
+#          sleep 5
+#          state=$(docker inspect -f '{{.State.Status}}' node)
+#          if [ "$state" != "running" ]; then
+#            echo "::error::Node container is not running (state: $state)"
+#            docker logs node
+#            exit 1
+#          fi
+#
+#      - name: Dump logs on failure
+#        if: failure()
+#        run: |
+#          docker logs backend || true
+#          docker logs node || true
