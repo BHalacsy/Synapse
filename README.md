@@ -138,6 +138,5 @@ Synapse/
   - **Build job**: install with `--frozen-lockfile`, `pnpm lint` (Biome lint & format), `pnpm check-types`, `pnpm build`
   - **Test job**: install with `--frozen-lockfile`, `pnpm test`
 
-[//]: # (  - **Smoke job** &#40;after both&#41;: builds Docker images for `apps/backend` and `apps/node` &#40;Dockerfiles expected at `apps/*/Dockerfile`&#41;, boots the backend container, waits for the OpenAPI spec &#40;`/docs/json`&#41;, then discovers every `GET` endpoint from the spec and probes it — any endpoint returning `5xx` fails the job &#40;endpoints with path parameters are skipped&#41;)
-
-[//]: # (- Smoke job passes a placeholder `DATABASE_URL` for now — wire up a Postgres service container when the backend needs migrations at boot)
+[//]: # "  - **Smoke job** &#40;after both&#41;: builds Docker images for `apps/backend` and `apps/node` &#40;Dockerfiles expected at `apps/*/Dockerfile`&#41;, boots the backend container, waits for the OpenAPI spec &#40;`/docs/json`&#41;, then discovers every `GET` endpoint from the spec and probes it — any endpoint returning `5xx` fails the job &#40;endpoints with path parameters are skipped&#41;"
+[//]: # "- Smoke job passes a placeholder `DATABASE_URL` for now — wire up a Postgres service container when the backend needs migrations at boot"
