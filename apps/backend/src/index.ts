@@ -1,9 +1,8 @@
-import "dotenv/config";
+import { env } from "./env.js";
 import { buildServer } from "./server.js";
 
 const server = await buildServer();
-const port = Number(process.env.PORT) || 8080;
-const host = process.env.HOST || "0.0.0.0";
+const { PORT: port, HOST: host } = env;
 
 try {
   await server.listen({ port, host });
