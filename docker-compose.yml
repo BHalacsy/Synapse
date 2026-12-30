@@ -1,0 +1,56 @@
+name: synapse
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: synapse
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d synapse"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+      target: dev
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8080"
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/synapse
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./apps/backend/src:/app/apps/backend/src:ro
+      - ./packages/protocol/src:/app/packages/protocol/src:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  node:
+    build:
+      context: .
+      dockerfile: apps/node/Dockerfile
+      target: dev
+    environment:
+      BACKEND_WS_URL: ws://backend:8080/ws/nodes
+      DATA_DIR: /data
+    volumes:
+      - ./apps/node/src:/app/apps/node/src:ro
+      - ./packages/protocol/src:/app/packages/protocol/src:ro
+      - node-data:/data
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  node-data:

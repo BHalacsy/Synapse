@@ -54,6 +54,7 @@ Synapse/
 │       └── ci.yml                   # GitHub Actions CI pipeline (lint, typecheck, build, test, Docker smoke tests)
 ├── apps/
 │   ├── backend/                     # Backend API & WebSocket service
+│   │   ├── Dockerfile               # Backend image (dev & production targets)
 │   │   ├── drizzle.config.ts        # Drizzle Kit configuration for migrations & studio
 │   │   ├── package.json             # Fastify, Drizzle ORM, WebSocket dependencies & scripts
 │   │   ├── tsconfig.json            # Backend TypeScript configuration
@@ -62,11 +63,13 @@ Synapse/
 │   │       ├── index.ts             # Backend HTTP & WebSocket server entrypoint
 │   │       └── server.ts            # Fastify server builder (routes, plugins, OpenAPI, Swagger)
 │   └── node/                        # Worker node executing Pi durable sessions
+│       ├── Dockerfile               # Node image with packages.txt installed (dev & production targets)
 │       ├── package.json             # Pi durable, WebSocket client dependencies & scripts
 │       ├── tsconfig.json            # Node TypeScript configuration
 │       ├── tsup.config.ts           # Node tsup bundler configuration
 │       └── src/
-│           └── index.ts             # Node daemon entrypoint connecting to backend WS
+│           ├── index.ts             # Node daemon entrypoint connecting to backend WS
+│           └── packages.txt         # Debian packages installed into the node image
 ├── packages/
 │   └── protocol/                    # Shared communication schemas & TypeScript types
 │       ├── package.json             # Protocol package configuration (Zod)
@@ -75,10 +78,12 @@ Synapse/
 │           └── index.ts             # Shared Zod schemas (HTTP DTOs & WS discriminated union)
 ├── tests/                           # Integration and end-to-end tests
 │   └── .gitkeep                     # Test directory placeholder
+├── .dockerignore                    # Files excluded from the Docker build context
 ├── .env.example                     # Example environment variable configuration
 ├── .gitignore                       # Git ignore patterns for dependencies, builds, & caches
 ├── AGENTS.md                        # AI agent guidelines, constraints, and project rules
 ├── biome.json                       # Biome formatter & linter configuration
+├── docker-compose.yml               # Local development stack (PostgreSQL, backend, node)
 ├── package.json                     # Monorepo root definition, dev tooling, and scripts
 ├── pnpm-lock.yaml                   # Pinned dependency lockfile
 ├── pnpm-workspace.yaml              # Workspace package globs & approved build scripts
@@ -122,6 +127,20 @@ Synapse/
 - `pnpm db:generate` — Generate SQL migrations into `apps/backend/drizzle/`
 - `pnpm db:migrate` — Apply migrations to PostgreSQL (`DATABASE_URL` from `.env`)
 - `pnpm db:studio` — Open Drizzle Studio UI
+
+### Docker
+
+Images build from the repository root:
+
+- `docker build -f apps/backend/Dockerfile -t synapse-backend .` — Build the production backend image
+- `docker build -f apps/node/Dockerfile -t synapse-node .` — Build the production node image
+
+Local development stack with hot reload for `src/` changes:
+
+- `docker compose up --build` — Start PostgreSQL, the backend (`localhost:8080`), and one node
+- `docker compose down` — Stop the stack (add `-v` to also delete its data)
+
+Debian packages listed in `apps/node/src/packages.txt` (one per line, `#` for comments) are installed into the node image at build time. Rebuild with `docker compose up --build` after changing that file or any dependencies.
 
 ### Cleanup & Pre-Push Verification
 
