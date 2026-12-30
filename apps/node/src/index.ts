@@ -1,3 +1,3 @@
-console.log("Synapse node");
+import "./env.js";
 
-export {};
+console.log("Synapse node");

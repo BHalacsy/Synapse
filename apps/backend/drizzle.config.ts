@@ -1,10 +1,10 @@
-import "dotenv/config";
 import { defineConfig } from "drizzle-kit";
+import { env } from "./src/env";
 
 export default defineConfig({
   out: "./drizzle",
   dialect: "postgresql",
   dbCredentials: {
-    url: process.env.DATABASE_URL || "postgresql://postgres:postgres@localhost:5432/synapse",
+    url: env.DATABASE_URL,
   },
 });

@@ -59,6 +59,7 @@ Synapse/
 │   │   ├── tsconfig.json            # Backend TypeScript configuration
 │   │   ├── tsup.config.ts           # Backend tsup bundler configuration
 │   │   └── src/
+│   │       ├── env.ts               # Backend environment loading & validation (Zod)
 │   │       ├── index.ts             # Backend HTTP & WebSocket server entrypoint
 │   │       └── server.ts            # Fastify server builder (routes, plugins, OpenAPI, Swagger)
 │   └── node/                        # Worker node executing Pi durable sessions
@@ -66,6 +67,7 @@ Synapse/
 │       ├── tsconfig.json            # Node TypeScript configuration
 │       ├── tsup.config.ts           # Node tsup bundler configuration
 │       └── src/
+│           ├── env.ts               # Node environment loading & validation (Zod)
 │           └── index.ts             # Node daemon entrypoint connecting to backend WS
 ├── packages/
 │   └── protocol/                    # Shared communication schemas & TypeScript types
